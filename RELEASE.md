@@ -6,6 +6,19 @@ with the version bump). It computes the tag, builds the binaries for linux
 publishes the GitHub release with the section of this file that matches the
 version as its notes. Add the section before running it.
 
+## v0.13.3
+
+**Date:** 2026-11-29
+**Previous release:** v0.13.2
+
+No command or flag is added or changed.
+
+### Changed
+
+- Built on go-canbus v0.11.2 (was v0.11.1) (go-canbus RELEASE.md, v0.11.2). `dbc convert --to dbc` now writes the digit-led names the DBC parser reads (digits glued to letters, as `0A` or `1st`, which some tools write for node names), where it ended with exit `invalid_database` (`ErrName`); a name that reads as a number (`123`, `1e5`, `0x10`) still does.
+
+---
+
 ## v0.13.2
 
 **Date:** 2026-11-16
