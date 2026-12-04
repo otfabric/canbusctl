@@ -128,6 +128,45 @@ At v0.1.0: whole-module coverage 94.5 % (macOS, without the vcan tests:
 counters) — `configure` with real hardware is covered by the request encoding
 tests in go-canbus only.
 
+## Callback isolation matrix
+
+CONC-R01 and CONC-R02 as policy 1.8 strengthened them (otfabric/engineering
+`standards/concurrency.md`, "Application code execution"). The rows C1 to C12
+apply where a tool runs application code: a function, interface or sink that
+someone else supplies. canbusctl runs none:
+
+- The packages outside `internal/` are `main`, `cmd` and the test-only `e2e`
+  and `interop`; `cmd` exports `Run`, `Execute` and `SetBuildMeta`, none of
+  which takes a callback. canbusctl loads no plugin, hook or script and starts
+  no process.
+- Its function values are its own or test seams: `readyHook` and
+  `openTransport` (`cmd/root.go:40-51`, `cmd/transport.go:94`), which only
+  tests replace, and the replay `OnFrame` (`cmd/frames.go:698`).
+- Its goroutines run its own code and go-canbus's API, each ended by its
+  command's context and joined: the bridge directions (`cmd/bridge.go:143-170`),
+  the inject bridge (`cmd/inject.go:181-190`), the ISO-TP monitor receivers
+  (`cmd/isotp.go:340-355`). Its mutexes guard its own settings
+  (`cmd/transport.go:36`, `:80`) and the bridge's first error (`cmd/bridge.go:144`).
+- What it passes into go-canbus (the slcan connection over a TCP serial server,
+  `cmd/transport.go:63`, and the replay `OnFrame`) runs under go-canbus's
+  execution model, reviewed there (otfabric/engineering
+  `audit/reviews/policy-1.8/go-canbus.md`).
+
+| Row | Status |
+|---|---|
+| C1 A callback blocks indefinitely | n/a: no application code; canbusctl's own callbacks into go-canbus are covered by its review |
+| C2 A callback re-enters its API | n/a: as C1 |
+| C3 A callback calls another API | n/a: as C1 |
+| C4 A callback calls `Close` | n/a: as C1 |
+| C5 Every execution reservation is occupied | n/a: canbusctl keeps no execution budget for application code |
+| C6 Timeouts repeat under load | n/a: no application code is run or abandoned on a timeout |
+| C7 A late result | n/a: no callback result of application code is applied |
+| C8 An observer blocks or fails during a state change | n/a: no application observer; output goes to canbusctl's own streams |
+| C9 A store fails | n/a: no persistence callback |
+| C10 Panic or `runtime.Goexit` during a mutation | n/a: as C1 |
+| C11 Shutdown while a callback is abandoned | n/a: as C1 |
+| C12 No callback configured | n/a: no optional application callback |
+
 ## When CI runs
 
 | Event | Workflow | What runs |
