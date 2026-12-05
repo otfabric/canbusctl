@@ -18,7 +18,7 @@ RELEASE.md.
 | 3 | `invalid_input` | A value, file, frame, database, trace or combination of flags that does not make sense. Nothing was transmitted |
 | 4 | `transport` | The interface does not exist, is down, or failed while in use |
 | 5 | `timeout` | A deadline passed: an ISO-TP peer did not answer (N_Bs) or `isotp receive` got fewer messages than `--count` in `--timeout` |
-| 6 | `protocol` | ISO-TP protocol failure: receiver overflow, wrong sequence number, too many WAIT flow controls, invalid flow control |
+| 6 | `protocol` | ISO-TP protocol failure: receiver overflow, wrong sequence number or frames lost during the reception, too many WAIT flow controls, invalid flow control |
 | 8 | `unsupported` | Not available here: SocketCAN and netlink on macOS/Windows, bit timing on vcan, CAN FD on a classical interface, error frames on SocketCAN, `dbc convert --to kcd` |
 | 9 | `permission` | A privilege is missing: CAP_NET_ADMIN for `up`, `down`, `configure` |
 | 10 | `output`, `internal` | The result could not be written, or something unexpected happened |

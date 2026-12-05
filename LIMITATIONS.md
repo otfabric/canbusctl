@@ -24,7 +24,13 @@ Gaps and follow-ups, grouped and ordered: [ROADMAP.md](ROADMAP.md).
   kernel's ISO-TP sender drops a flow control that arrives before the echo of
   its own last block frame: a fast userspace receiver (`isotp receive`
   against `isotp send --kernel`) needs `--fc-delay 200us` there; real buses
-  are slow enough. UDS and other services are not decoded.
+  are slow enough. A reception ends with a sequence error (exit 6) when
+  the interface reports dropped frames meanwhile, also frames of other
+  identifiers: the drop count does not say which were lost. UDS and other
+  services are not decoded.
+- **Queues:** `monitor`, `record` and `stats` queue up to 65,536 frames;
+  a command that falls further behind loses the oldest queued frames and
+  counts them in `dropped`.
 - **bridge** forwards data and remote frames, not error frames or a socket's
   own transmissions; it runs for a bounded `--duration`.
 - **Databases:** DBC, KCD and ARXML (the CAN part of AUTOSAR 4 system
