@@ -41,16 +41,9 @@ func ended(ctx context.Context, err error) bool {
 }
 
 // drainQueued passes the frames queued on sub to f and returns without
-// waiting for more: Receive returns a queued frame before it looks at its
-// context, which has ended.
+// waiting for more.
 func drainQueued(sub *canbus.Subscription, f func(*canbus.Frame)) {
-	ctx, cancel := context.WithCancel(context.Background())
-	cancel()
-	for {
-		fr, err := sub.Receive(ctx)
-		if err != nil {
-			return
-		}
+	for fr, ok := sub.TryReceive(); ok; fr, ok = sub.TryReceive() {
 		f(&fr)
 	}
 }

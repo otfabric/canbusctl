@@ -8,20 +8,24 @@ version as its notes. Add the section before running it.
 
 ## v0.14.0
 
-**Date:** 2026-12-05
+**Date:** 2026-12-06
 **Previous release:** v0.13.3
 
-Built on go-canbus v0.13.0 (was v0.11.2), across v0.11.3, v0.12.0 and
-v0.13.0 (go-canbus RELEASE.md). No command, flag or JSON field is added or
-removed; what changes is which frames a full queue loses, when an ISO-TP
-reception ends with an error, and how long closing an interface may take.
+Built on go-canbus v0.14.0 (was v0.11.2), across v0.11.3, v0.12.0,
+v0.13.0 and v0.14.0 (go-canbus RELEASE.md). No command, flag or JSON field
+is added or removed; what changes is which frames a full queue loses, when
+an ISO-TP reception ends with an error, and how long closing an interface
+may take.
 
 ### Changed
 
 - `monitor`, `record` and `stats`: when a command's queue of 65,536 frames is full, the oldest queued frames are lost and the newest kept (go-canbus v0.12.0: the default overflow policy is `DropOldest`, was `DropNewest`). The losses are counted in `dropped` as before. A recording that falls behind now keeps the frames after the gap, not those before it.
 - `isotp receive` and `isotp monitor`: a reception during which frames were lost (the connection's queue, or drops the interface reports) ends with exit 6 `protocol` (`isotp_failed`, a sequence error); `isotp monitor` writes it as a `note` and goes on (go-canbus v0.13.0). Before: the loss was ignored, and after a multiple of 16 lost consecutive frames a message of the announced length with wrong content was printed as a success. The interface's drop count does not say which identifiers it lost, so drops of other identifiers during a reception end it too. The connection's queue keeps its oldest frames when full, so the loss is reported on the frame that follows it.
 - `isotp receive --fc-delay`: an interrupted or timed-out command no longer waits out the delay before it exits, and sends no flow control after closing the connection (go-canbus v0.13.0).
-- Closing an interface is bounded: a SocketCAN or slcan device whose read, close or write deadline does not return within 1 s is left behind and the command exits (go-canbus v0.12.0 and v0.13.0). Before: the command could hang on an adapter that stopped answering.
+- Closing an interface is bounded: a SocketCAN or slcan device whose read, close or write deadline does not return within 1 s is left behind, and the command exits at most 100 ms later (go-canbus v0.12.0 to v0.14.0). Before: the command could hang on an adapter that stopped answering.
+- slcan interfaces (`-i slcan:<device>`): a panic in the device's read, close or closing write ends the interface with an error instead of the process (go-canbus v0.14.0). It takes effect only if such a device panics.
+- `monitor` and `record`: a frame the interface delivered just before it went down is shown or recorded; before, the command could end without it (go-canbus v0.14.0).
+- `stats --duration` takes the frames still queued at the end of the window with `Subscription.TryReceive` (go-canbus v0.14.0); the counts are unchanged. canbusctl no longer uses the deprecated `Subscription.Frames`.
 
 ---
 
