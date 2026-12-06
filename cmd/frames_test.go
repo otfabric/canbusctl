@@ -223,3 +223,53 @@ func TestPacerAndHelpers(t *testing.T) {
 		t.Fatal(frameText(jsonOf(t, "123#R5")))
 	}
 }
+
+// TestDrainQueued: drainQueued passes every frame queued on a
+// subscription and returns without waiting for more.
+func TestDrainQueued(t *testing.T) {
+	vb := virtual.New(virtual.Config{Name: "drain"})
+	defer vb.Close()
+	open := func() *canbus.Bus {
+		t.Helper()
+		p, err := vb.Open(virtual.WithFD())
+		if err != nil {
+			t.Fatal(err)
+		}
+		b, err := canbus.NewBus(p)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { _ = b.Close() })
+		return b
+	}
+	rx, tx := open(), open()
+	sub, err := rx.Subscribe(canbus.WithQueueSize(16))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer sub.Close()
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	fs := vehicleFrames(t)
+	for i := range fs {
+		if err := tx.Send(ctx, &fs[i]); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for sub.Received() < uint64(len(fs)) {
+		if ctx.Err() != nil {
+			t.Fatalf("%d of %d frames queued", sub.Received(), len(fs))
+		}
+		time.Sleep(time.Millisecond)
+	}
+	var got []canbus.ID
+	drainQueued(sub, func(f *canbus.Frame) { got = append(got, f.ID) })
+	if len(got) != len(fs) || got[0] != fs[0].ID || got[2] != fs[2].ID {
+		t.Fatalf("drained %v", got)
+	}
+	n := 0
+	drainQueued(sub, func(*canbus.Frame) { n++ })
+	if n != 0 {
+		t.Fatalf("drained %d from an empty queue", n)
+	}
+}

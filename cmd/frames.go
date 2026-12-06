@@ -40,6 +40,21 @@ func ended(ctx context.Context, err error) bool {
 	return ctx.Err() != nil && errors.Is(err, context.Canceled)
 }
 
+// drainQueued passes the frames queued on sub to f and returns without
+// waiting for more: Receive returns a queued frame before it looks at its
+// context, which has ended.
+func drainQueued(sub *canbus.Subscription, f func(*canbus.Frame)) {
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	for {
+		fr, err := sub.Receive(ctx)
+		if err != nil {
+			return
+		}
+		f(&fr)
+	}
+}
+
 type frameRecord struct {
 	cli.FrameJSON
 	Message string            `json:"message,omitempty"`
@@ -867,15 +882,7 @@ identifiers are counted together (otherFrames).`,
 					tally(&f)
 				}
 				// Frames the bus took in before the end are counted too.
-			drain:
-				for {
-					select {
-					case f := <-sub.Frames():
-						tally(&f)
-					default:
-						break drain
-					}
-				}
+				drainQueued(sub, tally)
 				el := time.Since(start).Seconds()
 				bs := bus.Stats()
 				l := &liveStats{DurationS: el, Frames: bs.RxFrames, Bytes: bs.RxBytes, ErrorFrames: bs.RxErrors, Dropped: bs.Dropped, IDs: []idStat{}, OtherFrames: other}
