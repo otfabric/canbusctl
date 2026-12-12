@@ -6,6 +6,19 @@ with the version bump). It computes the tag, builds the binaries for linux
 publishes the GitHub release with the section of this file that matches the
 version as its notes. Add the section before running it.
 
+## v0.14.1
+
+**Date:** 2026-12-12
+**Previous release:** v0.14.0
+
+No command or flag is added or changed.
+
+### Changed
+
+- Built on go-serial v0.7.0 (was v0.5.0) (go-serial RELEASE.md, v0.6.0 and v0.7.0). This reaches the slcan transport (a CAN adapter on a serial line), through go-canbus. Both go-serial releases are additive and slcan opens its port with go-serial's defaults (no flow control), so it behaves as before. On Linux, opening the port also reads the driver's error counters once (`TIOCGICOUNT`), ignoring a port that keeps none.
+
+---
+
 ## v0.14.0
 
 **Date:** 2026-12-06
