@@ -6,6 +6,19 @@ with the version bump). It computes the tag, builds the binaries for linux
 publishes the GitHub release with the section of this file that matches the
 version as its notes. Add the section before running it.
 
+## v0.14.3
+
+**Date:** 2026-12-23
+**Previous release:** v0.14.2
+
+No command or flag is added or changed.
+
+### Changed
+
+- Built on go-canbus v0.15.0 (was v0.14.1) (go-canbus RELEASE.md, v0.15.0). go-canbus reports losses, failures and state changes on a queue of their own; this tool uses none of those reports and prints its drop counts from the bus counters, which are unchanged. Closing the bus can take up to 50 ms longer when a callback blocks.
+- The repository follows otfabric/engineering policy 1.11 (was 1.9).
+
+---
 ## v0.14.2
 
 **Date:** 2026-12-12
